@@ -1,25 +1,30 @@
 <?php
-$name= $_POST['name'];  /* the name attributes value of html form */
-$visitor_email= $_POST['email'];
-$subject = $_POST['subject'];
-$message= $_POST['message'];
+/* Remove line breaks so visitors can't inject extra email headers */
+function clean_line($value) {
+    return trim(str_replace(["\r", "\n"], '', $value));
+}
 
-$email_from= 'info@gmail.com';
-$email_subject= 'new Form Submission';
+$name          = clean_line($_POST['name'] ?? '');    /* the name attribute values of the html form */
+$visitor_email = clean_line($_POST['email'] ?? '');
+$subject       = clean_line($_POST['subject'] ?? '');
+$message       = trim($_POST['message'] ?? '');
 
-$email_body= "User Name: $name.\n".
-            "User email: $visitor_email.\n".
-            "User Name: $subject.\n".
-            "User Message: $message.\n";          
+$email_from    = 'info@example.com';
+$email_subject = 'New Form Submission';
 
+$email_body = "User Name: $name\n" .
+              "User Email: $visitor_email\n" .
+              "Subject: $subject\n" .
+              "Message: $message\n";
 
-$to ="jui77667@gmai.com";
-$headers= "From: $email_from \n";
+$to = "your-email@example.com"; /* replace with the address that should receive messages */
 
-$headers .="Reply-To: $visitor_email \n";
+$headers = "From: $email_from\r\n";
+if (filter_var($visitor_email, FILTER_VALIDATE_EMAIL)) {
+    $headers .= "Reply-To: $visitor_email\r\n";
+}
 
-mail($to,$subject,$email_body,$headers);    /* to send all the information to the email id */
+mail($to, $email_subject, $email_body, $headers); /* send all the information to the email address */
 
-header("Location: contact.html"); /* the location where we want to redirect the user after submitting the form */
-
-?>
+header("Location: Contact.html"); /* redirect the user back to the contact page after submitting */
+exit;
